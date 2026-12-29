@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Period playground · period-kit</title>
+  <meta name="description" content="Explore month ranges, fiscal quarters and reporting years. Compare periods, inspect exact API dates and copy the JavaScript. Zero dependencies.">
+  <meta property="og:title" content="period-kit · Period playground">
+  <meta property="og:description" content="A small JavaScript date library for reporting. Try the live month picker and compare periods.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23234be3'/%3E%3Cpath stroke='white' stroke-width='3.6' d='M8 16v8m8-16v16m8-12v12'/%3E%3C/svg%3E">
+  <style>/* styles */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.56v-2.13c-3.21.7-3.89-1.37-3.89-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.69.42.36.78 1.06.78 2.14v3.15c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 2.5-2.5a4.25 4.25 0 1 1 6 6L17 13m-4 4-2.5 2.5a4.25 4.25 0 1 1-6-6L7 11"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.3 8.3"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h10v1"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 16v8m8-16v16m8-12v12"/></svg>
+      period-kit <span>v@version@</span>
+    </div>
+    <nav aria-label="Project">
+      <a href="https://github.com/Yaroslav3991/period-kit#readme" target="_blank" rel="noreferrer">Docs <svg><use href="#out"/></svg></a>
+      <a href="https://github.com/Yaroslav3991/period-kit" target="_blank" rel="noreferrer" aria-label="GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+      <div class="themes" role="group" aria-label="Color theme">
+        <button data-theme="light" aria-label="Light theme" aria-pressed="true"><svg><use href="#sun"/></svg></button>
+        <button data-theme="dark" aria-label="Dark theme" aria-pressed="false"><svg><use href="#moon"/></svg></button>
+      </div>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Period playground<span>.</span></h1>
+    <div class="actions">
+      <button id="resetBtn" aria-label="Reset" title="Reset"><svg><use href="#reset"/></svg>Reset</button>
+      <button id="share" aria-label="Copy link" title="Copy link"><svg><use href="#link"/></svg><span>Copy link</span></button>
+    </div>
+  </div>
+  <div class="workspace">
+    <section class="selection" aria-label="Period picker">
+      <div id="picker"></div>
+      <div class="shortcuts">
+        <button data-preset="month">This month</button>
+        <button data-preset="quarter">This quarter</button>
+        <button data-preset="ytd">Year to date</button>
+      </div>
+      <div class="settings">
+        <label for="fiscal">Fiscal year starts in</label>
+        <div class="dropdown"><select id="fiscal"></select><svg><use href="#down"/></svg></div>
+      </div>
+    </section>
+    <section class="preview" aria-label="Period comparison">
+      <div class="headline">
+        <div aria-live="polite"><h2 id="title"></h2><p id="length"></p></div>
+        <div class="dropdown">
+          <select aria-label="Compare with" id="compare">
+            <option value="previous">Previous period</option>
+            <option value="lastYear">Same period last year</option>
+            <option value="off">No comparison</option>
+          </select><svg><use href="#down"/></svg>
+        </div>
+      </div>
+      <div class="metric">
+        <span>Sample revenue</span>
+        <div><strong id="amount"></strong><span id="change"></span></div>
+      </div>
+      <div id="chart" role="group" aria-label="Sample revenue by month"></div>
+      <div class="legend">
+        <span id="primary"></span><span id="secondary"></span>
+      </div>
+    </section>
+  </div>
+  <section class="code" aria-label="Use this period">
+    <div class="toolbar">
+      <div role="group" aria-label="Output format">
+        <button data-tab="js" aria-pressed="true">JavaScript</button>
+        <button data-tab="range" aria-pressed="false">JSON</button>
+        <button data-tab="query" aria-pressed="false">Query</button>
+        <button data-tab="picker" aria-pressed="false">Picker</button>
+      </div>
+      <button id="clipboard" aria-label="Copy code"><svg><use href="#copy"/></svg><span>Copy code</span></button>
+    </div>
+    <pre tabindex="0"><code id="snippet"></code></pre>
+    <div class="bounds">
+      <span>Start <b id="start"></b></span><span>End <em>(exclusive)</em> <b id="end"></b></span>
+    </div>
+  </section>
+  <div id="status" role="status"></div>
+  <div id="manual" hidden><label for="copyField">Select and copy manually</label><textarea id="copyField" readonly></textarea></div>
+</main>
+<footer class="wrap"><span>Zero dependencies · Runs locally</span><a href="https://yaroslav3991.github.io/qr-kit/" target="_blank" rel="noreferrer">Explore qr-kit <svg><use href="#out"/></svg></a></footer>
+<script type="importmap">@imports@</script>
+<script type="module">/* preview */</script>
+</body>
+</html>

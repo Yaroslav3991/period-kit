@@ -1,0 +1,59 @@
+{
+  "name": "period-kit",
+  "version": "0.1.0",
+  "description": "Reporting periods, fiscal quarters and month ranges with an optional browser picker. Zero dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./picker": {
+      "types": "./picker.d.ts",
+      "default": "./picker.js"
+    },
+    "./picker.css": {
+      "types": "./picker.css.d.ts",
+      "default": "./picker.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./picker.css"
+  ],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "picker.js",
+    "picker.d.ts",
+    "picker.css",
+    "picker.css.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "build:demo": "node scripts/build-demo.mjs",
+    "size": "node scripts/size.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yaroslav3991/period-kit.git"
+  },
+  "homepage": "https://yaroslav3991.github.io/period-kit/",
+  "bugs": {
+    "url": "https://github.com/Yaroslav3991/period-kit/issues"
+  },
+  "keywords": [
+    "period",
+    "date-range",
+    "month-picker",
+    "month-range-picker",
+    "quarter",
+    "fiscal-year",
+    "analytics",
+    "typescript",
+    "zero-dependencies"
+  ]
+}

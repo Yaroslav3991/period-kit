@@ -1,0 +1,64 @@
+.pk-picker {
+  --_ink: var(--pk-ink, #192237);
+  --_muted: var(--pk-muted, #596477);
+  --_line: var(--pk-line, #dbe0e9);
+  --_accent: var(--pk-accent, #234be3);
+  --_tint: var(--pk-tint, #eaf0ff);
+  color: var(--_ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.pk-picker button {
+  appearance: none;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 650;
+  line-height: 1.2;
+  padding: 0;
+  min-width: 0;
+  border: 1px solid var(--_line);
+  border-radius: 8px;
+  height: 2.9rem;
+  transition: background-color .12s, border-color .12s;
+}
+.pk-picker button:disabled { opacity: .4; cursor: default }
+.pk-picker button:enabled:hover { border-color: var(--_accent); color: var(--_accent) }
+.pk-picker button:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px }
+.pk-picker .pk-header {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  margin-bottom: 1.15rem;
+}
+.pk-header strong { min-width: 3.4rem; text-align: center; font-size: 1.1rem }
+.pk-header button[data-step] { font: 1.5rem/1 system-ui; width: 2.15rem; height: 2.15rem; padding-bottom: .22rem }
+.pk-header .pk-year { margin-left: auto; height: 2.15rem; padding: 0 .8rem; font-size: .8rem }
+.pk-picker .pk-months { display: grid; grid-template-columns: .55fr repeat(3, 1fr); gap: .55rem }
+.pk-months .pk-quarter { color: var(--_muted); border-style: dashed; font-size: .78rem }
+.pk-months .pk-in, .pk-picker :is(.pk-quarter,.pk-year)[aria-pressed=true] {
+  background: var(--_tint);
+  border-color: var(--_tint);
+  color: var(--_accent);
+}
+.pk-months .pk-edge, .pk-months .pk-edge:enabled:hover {
+  background: var(--_accent);
+  border-color: var(--_accent);
+  color: var(--pk-on, #fff);
+}
+.pk-picker .pk-hint { margin-top: .9rem; color: var(--_muted); font-size: .8rem; line-height: 1.45 }
+@container (width < 320px) {
+  .pk-picker .pk-header, .pk-picker .pk-months { gap: .35rem }
+  .pk-header strong { font-size: .93rem }
+  .pk-header .pk-year { padding: 0 .45rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-picker button { transition: none }
+}
+@media (forced-colors: active) {
+  .pk-months .pk-in { border-color: Highlight; border-width: 2px }
+  .pk-months .pk-edge { outline: 2px solid Highlight; outline-offset: -5px }
+}
