@@ -6,6 +6,12 @@ const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 
 const month = key => monthLabel.format(new Date(key + '-01'))
 const dated = key => month(key) + ' ' + key.slice(0, 4)
 
+// A tap on plain text doesn't always blur a focused button in mobile WebKit.
+document.addEventListener('pointerdown', event => {
+  const tip = document.querySelector('#chart .tip:not([hidden])')
+  if (tip && !event.target.closest('#chart .group')) tip.hidden = true
+})
+
 export function label({ from, to }) {
   if (from === to) return dated(from)
   return (from.slice(0, 4) === to.slice(0, 4) ? month(from) : dated(from)) + ' – ' + dated(to)
@@ -87,7 +93,11 @@ export function drawChart(period, comparison) {
       const x = group.offsetLeft + group.offsetWidth / 2
       tip.style.left = Math.max(half - 25, Math.min(chart.clientWidth - half, x)) + 'px'
     }
-    group.onpointerenter = group.onfocus = group.onclick = show
+    group.onpointerenter = group.onfocus = show
+    group.onclick = () => {
+      group.focus({ preventScroll: true })
+      show()
+    }
     group.onpointerleave = group.onblur = hide
     group.onkeydown = event => { if (event.key === 'Escape') hide() }
   }

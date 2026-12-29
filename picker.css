@@ -8,6 +8,8 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
   container-type: inline-size;
+  /* Give shrink-to-fit parents a width even when the grid is size-contained. */
+  contain-intrinsic-inline-size: 17rem;
 }
 .pk-picker button {
   appearance: none;

@@ -8,6 +8,46 @@ function between(a, b) {
   return a < b ? { from: a, to: b } : { from: b, to: a }
 }
 
+// Build the static controls once, without an HTML parser or a Trusted Types policy.
+function append(parent, tag, className, text = '') {
+  const node = parent.ownerDocument.createElement(tag)
+  if (className) node.className = className
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+
+function button(parent, className, text) {
+  const node = append(parent, 'button', className, text)
+  node.type = 'button'
+  return node
+}
+
+function controls(root) {
+  const header = append(root, 'div', 'pk-header')
+  const prev = button(header, '', '‹')
+  prev.dataset.step = '-1'
+  prev.setAttribute('aria-label', 'Previous year')
+  const heading = append(header, 'strong')
+  heading.setAttribute('aria-live', 'polite')
+  const next = button(header, '', '›')
+  next.dataset.step = '1'
+  next.setAttribute('aria-label', 'Next year')
+  const full = button(header, 'pk-year', 'Full year')
+  const grid = append(root, 'div', 'pk-months')
+  const cells = []
+  const quarters = []
+  for (let q = 1; q <= 4; q++) {
+    const quarter = button(grid, 'pk-quarter', 'Q' + q)
+    quarter.dataset.quarter = q
+    quarters.push(quarter)
+    for (let i = 0; i < 3; i++) cells.push(button(grid, 'pk-month'))
+  }
+  const hint = append(root, 'div', 'pk-hint')
+  hint.setAttribute('role', 'status')
+  return { prev, next, heading, full, grid, cells, quarters, hint }
+}
+
 /** Mount once. User picks emit changes, programmatic updates are silent. */
 export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onChange } = {}) {
   const parse = input => createPeriod(input, { fiscalStart })
@@ -20,61 +60,30 @@ export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onC
   let year = yearOf(selected.from, fiscalStart)
   let anchor = null
 
-  const root = document.createElement('div')
+  const root = target.ownerDocument.createElement('div')
   root.className = 'pk-picker'
   root.setAttribute('role', 'group')
   root.setAttribute('aria-label', 'Select a month, quarter or year')
-  root.innerHTML = `
-    <div class="pk-header">
-      <button type="button" data-step="-1" aria-label="Previous year">‹</button>
-      <strong aria-live="polite"></strong>
-      <button type="button" data-step="1" aria-label="Next year">›</button>
-      <button type="button" class="pk-year">Full year</button>
-    </div>
-    <div class="pk-months"></div>
-    <div class="pk-hint" role="status"></div>`
-
-  const grid = root.querySelector('.pk-months')
-  const cells = []
-  const quarters = []
-  for (let q = 1; q <= 4; q++) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.textContent = 'Q' + q
-    button.className = 'pk-quarter'
-    button.dataset.quarter = q
-    quarters.push(button)
-    grid.append(button)
-    for (let i = 0; i < 3; i++) {
-      const cell = document.createElement('button')
-      cell.type = 'button'
-      cell.className = 'pk-month'
-      cells.push(cell)
-      grid.append(cell)
-    }
-  }
+  const { prev, next, heading, full, grid, cells, quarters, hint } = controls(root)
 
   function paint(preview) {
     const { from, to } = preview && anchor ? between(anchor, preview) : selected
     for (const cell of cells) {
       const key = cell.dataset.month
-      cell.setAttribute('aria-pressed', key >= selected.from && key <= selected.to)
       cell.classList.toggle('pk-in', key >= from && key <= to)
       cell.classList.toggle('pk-edge', key === from || key === to)
     }
   }
 
-  function render() {
+  function renderYear() {
     const y = String(year).padStart(4, '0')
     const fiscal = fiscalStart !== 1
     const following = String(year + 1).padStart(4, '0')
     const label = fiscal && year < 9999 ? y + ' / ' + following : y
-    root.querySelector('strong').textContent = year === 0 ? following : label
-    root.querySelector('[data-step="-1"]').disabled = year <= (fiscal ? 0 : 1)
-    root.querySelector('[data-step="1"]').disabled = year >= (fiscalStart === 12 ? 9998 : 9999)
-    const full = root.querySelector('.pk-year')
+    heading.textContent = year === 0 ? following : label
+    prev.disabled = year <= (fiscal ? 0 : 1)
+    next.disabled = year >= (fiscalStart === 12 ? 9998 : 9999)
     full.disabled = year === 0 || year === 9999
-    full.setAttribute('aria-pressed', selected.months === 12 && selected.from === y + '-' + String(fiscalStart).padStart(2, '0'))
     for (const [i, cell] of cells.entries()) {
       const offset = fiscalStart - 1 + i
       const calendarYear = year + Math.floor(offset / 12)
@@ -86,14 +95,23 @@ export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onC
       cell.textContent = short.format(date)
       cell.setAttribute('aria-label', long.format(date) + ' ' + calendarYear)
       cell.title = cell.getAttribute('aria-label')
-      if (i % 3 === 2) {
-        const quarter = quarters[Math.floor(i / 3)]
-        const start = cells[i - 2]
-        quarter.disabled = year === 0 || start.disabled || cell.disabled
-        quarter.setAttribute('aria-pressed', selected.from === start.dataset.month && selected.to === key)
-      }
     }
-    root.querySelector('.pk-hint').textContent = anchor
+    renderSelection()
+  }
+
+  function renderSelection() {
+    full.setAttribute('aria-pressed', selected.months === 12 && selected.from === cells[0].dataset.month)
+    for (const [i, quarter] of quarters.entries()) {
+      const start = cells[i * 3]
+      const end = cells[i * 3 + 2]
+      quarter.disabled = year === 0 || start.disabled || end.disabled
+      quarter.setAttribute('aria-pressed', !quarter.disabled && selected.from === start.dataset.month && selected.to === end.dataset.month)
+    }
+    for (const cell of cells) {
+      const key = cell.dataset.month
+      cell.setAttribute('aria-pressed', key >= selected.from && key <= selected.to)
+    }
+    hint.textContent = anchor
       ? 'Choose an end month or press Esc to finish.'
       : 'Pick a month, then a second month for a range.'
     paint()
@@ -102,7 +120,7 @@ export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onC
   function update(next, pending = null) {
     selected = next
     anchor = pending
-    render()
+    renderSelection()
     onChange?.(selected)
   }
 
@@ -112,7 +130,9 @@ export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onC
     const { step, month, quarter } = button.dataset
     if (step) {
       year += Number(step)
-      render()
+      renderYear()
+      const focus = button.disabled ? (button === prev ? next : prev) : button
+      focus.focus({ preventScroll: true })
     } else if (month) {
       // WebKit does not always focus a clicked button. Keep arrow navigation available.
       button.focus({ preventScroll: true })
@@ -134,7 +154,7 @@ export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onC
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && anchor) {
       anchor = null
-      render()
+      renderSelection()
       event.preventDefault()
       return
     }
@@ -147,7 +167,7 @@ export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onC
     if (next && !next.disabled) next.focus()
   })
 
-  render()
+  renderYear()
   target.append(root)
   return {
     get value() { return selected },
@@ -155,7 +175,7 @@ export function mountPicker(target, { value, fiscalStart = 1, locale = 'en', onC
       selected = parse(input)
       anchor = null
       year = yearOf(selected.from, fiscalStart)
-      render()
+      renderYear()
     },
     destroy() { root.remove() },
   }

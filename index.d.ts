@@ -15,11 +15,11 @@ export interface DateRange {
 export interface Period extends MonthRange, DateRange {
   readonly months: number
   readonly days: number
-  previous(): Period
-  next(): Period
-  lastYear(): Period
-  toRange(): DateRange
-  toQuery(): string
+  readonly previous: () => Period
+  readonly next: () => Period
+  readonly lastYear: () => Period
+  readonly toRange: () => DateRange
+  readonly toQuery: () => string
 }
 
 export interface PeriodOptions {

@@ -22,7 +22,16 @@ jobs:
           npm run size
           npm run build:demo
           git diff --exit-code -- playground/index.html
-          npm pack --dry-run
+      - name: Install the tarball and compile its public examples
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          npm pack --pack-destination "$RUNNER_TEMP/consumer"
+          cp checks/consumer.mjs checks/core.mts "$RUNNER_TEMP/consumer/"
+          cd "$RUNNER_TEMP/consumer"
+          npm install --no-save --no-audit --no-fund --ignore-scripts ./period-kit-*.tgz typescript@5.9.3
+          node consumer.mjs
+          ./node_modules/.bin/tsc --strict --noEmit --module nodenext --target es2022 --lib es2022 core.mts
+          ./node_modules/.bin/tsc --strict --noEmit --module esnext --target es2022 --moduleResolution bundler --noUncheckedSideEffectImports readme-picker.mts
   playground:
     runs-on: ubuntu-latest
     steps:
@@ -30,12 +39,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test standalone page in an isolated browser workspace
+      - name: Test the packaged picker and the standalone playground
         run: |
           mkdir "$RUNNER_TEMP/browsers"
-          cp checks/playground.mjs playground/index.html "$RUNNER_TEMP/browsers/"
+          npm pack --pack-destination "$RUNNER_TEMP/browsers"
+          cp checks/picker.mjs checks/playground.mjs playground/index.html "$RUNNER_TEMP/browsers/"
           cd "$RUNNER_TEMP/browsers"
-          npm install --no-audit --no-fund --no-save playwright@1.66.1
+          npm install --no-audit --no-fund --no-save --ignore-scripts ./period-kit-*.tgz playwright@1.66.1
           ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
           node playground.mjs chromium
           node playground.mjs firefox

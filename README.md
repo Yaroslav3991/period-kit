@@ -23,7 +23,13 @@ Pick **April through September**. Get **April 1 up to, but excluding, October 1*
 
 ## Quick start
 
-Install the GitHub preview while the first npm release is pending.
+For a published version, install from npm.
+
+```sh
+npm install period-kit
+```
+
+To try the latest source, including before the first release, install from GitHub.
 
 ```sh
 npm install github:Yaroslav3991/period-kit
@@ -82,7 +88,10 @@ Add a `<div id="period"></div>` to your page. With a bundler that supports CSS i
 import { mountPicker } from 'period-kit/picker'
 import 'period-kit/picker.css'
 
-const picker = mountPicker(document.querySelector('#period'), {
+const target = document.getElementById('period')
+if (!target) throw new Error('Missing #period container')
+
+const picker = mountPicker(target, {
   value: '2026-Q1',
   fiscalStart: 4,
   locale: 'en',
@@ -100,7 +109,7 @@ Without a bundler, serve `index.js`, `picker.js` and `picker.css` together. Impo
 
 ## Development
 
-Use Node.js 22 or later to run the repository scripts. No install step is needed.
+Run these scripts from a [repository clone](https://github.com/Yaroslav3991/period-kit) with Node.js 22 or later. No install step is needed.
 
 ```sh
 npm test
@@ -108,10 +117,10 @@ npm run size
 npm run build:demo
 ```
 
-Open [playground/index.html](playground/index.html) locally. The standalone page embeds the library, fonts and styles. Its chart uses synthetic data. All selection and comparison logic runs locally. The copy-link button creates a URL containing the selected months, fiscal start and comparison mode.
+Open [playground/index.html](https://github.com/Yaroslav3991/period-kit/blob/main/playground/index.html) locally. The standalone page embeds the library, fonts and styles. Its chart uses synthetic data. The URL tracks the selected months, fiscal start and comparison mode, so you can bookmark or share any selection.
 
-Edit the files in [demo](demo/) and regenerate the standalone page before committing. CI checks reproducibility and runs a separate Playwright smoke test on Chromium, Firefox and WebKit. Playwright stays outside the package and its dependency tree.
+Edit the files in [demo](https://github.com/Yaroslav3991/period-kit/tree/main/demo) and regenerate the standalone page before committing. CI installs the tarball in a clean project, checks strict TypeScript examples, verifies the build and tests the picker and playground on Chromium, Firefox and WebKit. The test tools stay outside the package and its dependency tree.
 
 ## License
 
-[MIT](LICENSE). The playground embeds [Manrope](demo/fonts/LICENSE-Manrope.txt) and [IBM Plex Mono](demo/fonts/LICENSE-Plex.txt) under the SIL Open Font License.
+[MIT](https://github.com/Yaroslav3991/period-kit/blob/main/LICENSE). The playground embeds [Manrope](https://github.com/Yaroslav3991/period-kit/blob/main/demo/fonts/LICENSE-Manrope.txt) and [IBM Plex Mono](https://github.com/Yaroslav3991/period-kit/blob/main/demo/fonts/LICENSE-Plex.txt) under the SIL Open Font License.

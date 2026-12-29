@@ -39,7 +39,11 @@ function range(first, limit) {
 }
 
 /** Whole months, inclusive at input and half-open at output. FY labels use the starting year. */
-export function createPeriod(input, { fiscalStart = 1 } = {}) {
+export function createPeriod(input, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('Expected an options object, e.g. { fiscalStart: 4 }')
+  }
+  const { fiscalStart = 1 } = options
   if (!Number.isInteger(fiscalStart) || fiscalStart < 1 || fiscalStart > 12) {
     throw new RangeError('fiscalStart must be an integer from 1 to 12')
   }

@@ -36,3 +36,17 @@ test('a full Gregorian cycle contains 146097 days in every host time zone', () =
   assert.equal(range.previous().endExclusive, range.start)
   assert.equal(range.next().start, range.endExclusive)
 })
+
+test('mistyped fiscal options cannot silently shift a report to January', () => {
+  for (const options of [4, '4', true, null, []]) {
+    assert.throws(() => createPeriod('2026-Q1', options), TypeError)
+  }
+  assert.equal(createPeriod('2026-Q1', { fiscalStart: 4 }).from, '2026-04')
+  assert.equal(createPeriod('2026-Q1').from, '2026-01')
+})
+
+test('period operations cannot be overwritten', () => {
+  const p = createPeriod('2026')
+  assert.throws(() => { p.next = p.previous }, TypeError)
+  assert.equal(p.next().from, '2027-01')
+})

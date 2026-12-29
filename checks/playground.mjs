@@ -1,12 +1,14 @@
-// Optional release smoke test. Copy this file and the standalone HTML into a
-// separate Playwright workspace (see .github/workflows/ci.yml).
+// Run in the isolated consumer workspace in .github/workflows/ci.yml.
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
+import { checkPicker } from './picker.mjs'
 
 const engine = process.argv[2] ?? 'chromium'
-const browser = await ({ chromium, firefox, webkit })[engine].launch()
+const options = engine === 'chromium' ? { channel: process.env.BROWSER_CHANNEL } : {}
+const browser = await ({ chromium, firefox, webkit })[engine].launch(options)
 try {
-  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await checkPicker(browser)
+  const page = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.setDefaultTimeout(7000)
@@ -35,6 +37,20 @@ try {
   })
   await get('#compare').selectOption('off')
   assert.equal(await get('.past').count(), 0)
+  const link = new URL(page.url())
+  assert.equal(link.hash, '#from=2023-04&to=2024-05&fiscal=4&compare=off')
+  await page.reload()
+  await get('#title:not(:empty)').waitFor()
+  assert.equal(await get('#end').textContent(), '2024-06-01')
+  assert.equal(await get('#compare').inputValue(), 'off')
+  assert.equal(await get('#fiscal').inputValue(), '4')
+  await get('[data-tab="picker"]').click()
+  assert.match(await get('#snippet').textContent(), /if \(!target\) throw/)
+  await page.setViewportSize({ width: 360, height: 850 })
+  await get('.group').first().tap()
+  assert.ok(await get('.tip').isVisible())
+  await get('#amount').tap()
+  assert.ok(await get('.tip').isHidden())
   await get('button[data-theme="dark"]').click()
   assert.equal(await get('html').getAttribute('data-theme'), 'dark')
   for (const width of [320, 390, 768, 1024, 1440]) {

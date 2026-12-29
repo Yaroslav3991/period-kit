@@ -26,6 +26,21 @@ function refreshPicker() {
   picker = mountPicker($('#picker'), { ...options(), value: period, onChange: refresh })
 }
 
+function selectionHash() {
+  const { from, to } = period
+  return '#' + new URLSearchParams({ from, to, fiscal: fiscal.value, compare: compare.value })
+}
+
+function updateAddress(hash = selectionHash()) {
+  if (location.hash === hash) return
+  try {
+    history.replaceState(null, '', location.href.split('#')[0] + hash)
+  } catch (error) {
+    // Some embedded or local documents disallow changing their URL.
+    if (error.name !== 'SecurityError') throw error
+  }
+}
+
 function fromLink() {
   const params = new URLSearchParams(location.hash.slice(1))
   const start = params.get('fiscal')
@@ -37,7 +52,7 @@ function fromLink() {
     period = createPeriod(initial)
   }
   refreshPicker()
-  refresh(period)
+  refresh(period, false)
 }
 
 function asCode() {
@@ -59,7 +74,10 @@ function asCode() {
   if (tab === 'picker') return `import { mountPicker } from 'period-kit/picker'
 import 'period-kit/picker.css'
 
-mountPicker(document.querySelector('#period'), {
+const target = document.getElementById('period')
+if (!target) throw new Error('Missing #period container')
+
+mountPicker(target, {
   value: ${input},
   fiscalStart: ${fiscalStart},
   onChange: period => console.log(period.toRange()),
@@ -85,7 +103,7 @@ function renderCode() {
   $('#manual').hidden = true
 }
 
-function refresh(next) {
+function refresh(next, sync = true) {
   period = next
   $('#title').textContent = label(period)
   $('#length').textContent = period.months + (period.months === 1 ? ' month' : ' months') + ' · ' + period.days + ' days'
@@ -106,6 +124,7 @@ function refresh(next) {
   }
   drawChart(period, comparison)
   renderCode()
+  if (sync) updateAddress()
 }
 
 function choose(input) {
@@ -129,6 +148,7 @@ fiscal.onchange = () => {
   // Keep explicit dates stable when the fiscal calendar is rearranged.
   refreshPicker()
   renderCode()
+  updateAddress()
 }
 compare.onchange = () => refresh(period)
 for (const item of document.querySelectorAll('[data-tab]')) {
@@ -144,9 +164,9 @@ $('#resetBtn').onclick = () => {
   compare.value = 'previous'
   period = createPeriod(initial)
   refreshPicker()
-  refresh(period)
+  refresh(period, false)
   $('[data-tab="js"]').click()
-  if (location.hash) history.replaceState(null, '', location.href.split('#')[0])
+  updateAddress('')
 }
 
 function setTheme(theme) {
@@ -181,9 +201,8 @@ async function copy(text, message) {
 
 $('#clipboard').onclick = () => copy(asCode(), 'Code copied')
 $('#share').onclick = () => {
-  const params = new URLSearchParams({ from: period.from, to: period.to, fiscal: fiscal.value, compare: compare.value })
   const base = location.protocol === 'file:' ? 'https://yaroslav3991.github.io/period-kit/' : location.href.split('#')[0]
-  copy(base + '#' + params, 'Link copied')
+  copy(base + selectionHash(), 'Link copied')
 }
 window.addEventListener('hashchange', fromLink)
 fromLink()
