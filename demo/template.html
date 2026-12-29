@@ -26,7 +26,7 @@
   <div class="wrap bar">
     <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 16v8m8-16v16m8-12v12"/></svg>
-      period-kit <span>v@version@</span>
+      period-kit <span class="version">v@version@</span><span class="place">Playground</span>
     </div>
     <nav aria-label="Project">
       <a href="https://github.com/Yaroslav3991/period-kit#readme" target="_blank" rel="noreferrer">Docs <svg><use href="#out"/></svg></a>
@@ -40,7 +40,13 @@
 </header>
 <main class="wrap">
   <div class="intro">
-    <h1>Period playground<span>.</span></h1>
+    <div class="period" aria-live="polite" aria-atomic="true">
+      <div><h1 id="title"></h1><p id="length"></p></div>
+      <dl class="bounds">
+        <div><dt>Start</dt><dd id="start"></dd></div>
+        <div><dt>End (exclusive)</dt><dd id="end"></dd></div>
+      </dl>
+    </div>
     <div class="actions">
       <button id="resetBtn" aria-label="Reset" title="Reset"><svg><use href="#reset"/></svg>Reset</button>
       <button id="share" aria-label="Copy link" title="Copy link"><svg><use href="#link"/></svg><span>Copy link</span></button>
@@ -61,18 +67,20 @@
     </section>
     <section class="preview" aria-label="Period comparison">
       <div class="headline">
-        <div aria-live="polite"><h2 id="title"></h2><p id="length"></p></div>
-        <div class="dropdown">
-          <select aria-label="Compare with" id="compare">
-            <option value="previous">Previous period</option>
-            <option value="lastYear">Same period last year</option>
-            <option value="off">No comparison</option>
-          </select><svg><use href="#down"/></svg>
+        <div class="metric">
+          <h2>Sample revenue</h2>
+          <div><strong id="amount"></strong><span id="change"></span></div>
         </div>
-      </div>
-      <div class="metric">
-        <span>Sample revenue</span>
-        <div><strong id="amount"></strong><span id="change"></span></div>
+        <div class="comparison">
+          <label for="compare">Compare with</label>
+          <div class="dropdown">
+            <select id="compare">
+              <option value="previous">Previous period</option>
+              <option value="lastYear">Same period last year</option>
+              <option value="off">No comparison</option>
+            </select><svg><use href="#down"/></svg>
+          </div>
+        </div>
       </div>
       <div id="chart" role="group" aria-label="Sample revenue by month"></div>
       <div class="legend">
@@ -90,10 +98,7 @@
       </div>
       <button id="clipboard" aria-label="Copy code"><svg><use href="#copy"/></svg><span>Copy code</span></button>
     </div>
-    <pre tabindex="0"><code id="snippet"></code></pre>
-    <div class="bounds">
-      <span>Start <b id="start"></b></span><span>End <em>(exclusive)</em> <b id="end"></b></span>
-    </div>
+    <pre tabindex="0" aria-label="Generated example"><code id="snippet"></code></pre>
   </section>
   <div id="status" role="status"></div>
   <div id="manual" hidden><label for="copyField">Select and copy manually</label><textarea id="copyField" readonly></textarea></div>

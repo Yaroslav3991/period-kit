@@ -2,6 +2,7 @@
 const baseline = [12500, 15100, 13100, 16000, 13900, 18700, 15800, 21200, 23100, 13200, 16400, 14800]
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', signDisplay: 'exceptZero', minimumFractionDigits: 1 })
 const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 const month = key => monthLabel.format(new Date(key + '-01'))
 const dated = key => month(key) + ' ' + key.slice(0, 4)
@@ -33,7 +34,7 @@ function series(period) {
     total += value
     first.setUTCMonth(first.getUTCMonth() + 1)
   }
-  return { buckets, total }
+  return { buckets, total, monthsPerBucket: step }
 }
 
 function node(parent, name, className, text = '') {
@@ -46,7 +47,7 @@ function node(parent, name, className, text = '') {
 
 export function drawChart(period, comparison) {
   const chart = document.querySelector('#chart')
-  const { buckets, total } = series(period)
+  const { buckets, total, monthsPerBucket } = series(period)
   const past = comparison ? series(comparison) : null
   document.querySelector('#amount').textContent = usd.format(total)
   document.querySelector('#primary').textContent = label(period)
@@ -55,9 +56,10 @@ export function drawChart(period, comparison) {
   secondary.hidden = change.hidden = !past
   if (past) {
     secondary.textContent = label(comparison)
-    const delta = (total / past.total - 1) * 100
-    change.classList.toggle('down', delta < 0)
-    change.textContent = (delta < 0 ? '↘ ' : delta > 0 ? '↗ ' : '') + Math.abs(delta).toFixed(1) + '%'
+    const delta = percent.format(total / past.total - 1)
+    change.classList.toggle('down', delta.startsWith('-'))
+    change.classList.toggle('flat', delta === percent.format(0))
+    change.textContent = delta
   }
 
   chart.replaceChildren()
@@ -78,16 +80,22 @@ export function drawChart(period, comparison) {
   for (const [i, bucket] of buckets.entries()) {
     const group = node(bars, 'button', 'group')
     const values = past ? [bucket, past.buckets[i]] : [bucket]
-    const description = values.map(b => label(b) + '   ' + usd.format(b.amount)).join('\n')
-    group.setAttribute('aria-label', description)
+    const rows = values.map(b => [label(b), usd.format(b.amount)])
+    group.setAttribute('aria-label', rows.map(row => row.join(' ')).join(', '))
     for (const b of values) {
       const bar = node(group, 'i', b === bucket ? 'current' : 'past')
       bar.style.height = b.amount / (tick * 4) * 100 + '%'
     }
-    const axis = bucket.from === bucket.to ? month(bucket.from) : month(bucket.from) + ' ’' + bucket.from.slice(2, 4)
+    let axis = month(bucket.from)
+    if (monthsPerBucket >= 12) axis = bucket.from.slice(0, 4)
+    else if (monthsPerBucket > 1) axis += ' ’' + bucket.from.slice(2, 4)
     node(group, 'span', 'label', axis)
     function show() {
-      tip.textContent = description
+      tip.replaceChildren()
+      for (const [dates, amount] of rows) {
+        node(tip, 'span', '', dates)
+        node(tip, 'b', '', amount)
+      }
       tip.hidden = false
       const half = tip.offsetWidth / 2
       const x = group.offsetLeft + group.offsetWidth / 2
@@ -102,5 +110,5 @@ export function drawChart(period, comparison) {
     group.onkeydown = event => { if (event.key === 'Escape') hide() }
   }
   bars.classList.toggle('dense', buckets.length > 7)
-  bars.classList.toggle('grouped', period.months > 12)
+  bars.classList.toggle('grouped', monthsPerBucket > 1)
 }

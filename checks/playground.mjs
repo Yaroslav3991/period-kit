@@ -53,8 +53,23 @@ try {
   assert.ok(await get('.tip').isHidden())
   await get('button[data-theme="dark"]').click()
   assert.equal(await get('html').getAttribute('data-theme'), 'dark')
+  await page.evaluate(() => { location.hash = 'from=1800-01&to=2099-12&compare=lastYear' })
+  await get('#start').filter({ hasText: '1800-01-01' }).waitFor()
+  assert.equal(await get('#change').textContent(), '0.0%')
+  const ticks = await get('.group .label').allTextContents()
+  assert.equal(new Set(ticks).size, 12, 'Grouped labels must distinguish centuries')
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 })
+    assert.ok(await get('#end').evaluate(el => el.getBoundingClientRect().bottom + scrollY < innerHeight))
+    for (const bar of [get('.group').first(), get('.group').last()]) {
+      await bar.focus()
+      assert.ok(await get('.tip').evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth
+      }), `Tooltip outside ${width}px viewport`)
+      await page.keyboard.press('Escape')
+      assert.ok(await get('.tip').isHidden())
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   assert.deepEqual(errors, [])
