@@ -4,7 +4,7 @@
 
 **Month ranges and fiscal quarters for JavaScript and TypeScript.**
 
-[Open the playground](https://yaroslav3991.github.io/period-kit/) · [Try an April fiscal year](https://yaroslav3991.github.io/period-kit/#from=2027-01&to=2027-03&fiscal=4&compare=lastYear) · [Download the offline demo](https://raw.githubusercontent.com/Yaroslav3991/period-kit/main/playground/index.html)
+[Open the playground](https://yaroslav3991.github.io/period-kit/) · [npm](https://www.npmjs.com/package/period-kit) · [Try an April fiscal year](https://yaroslav3991.github.io/period-kit/#from=2027-01&to=2027-03&fiscal=4&compare=lastYear) · [Download the offline demo](https://raw.githubusercontent.com/Yaroslav3991/period-kit/main/playground/index.html)
 
 </div>
 
@@ -23,16 +23,8 @@ Pick **April through September**. Get **April 1 up to, but excluding, October 1*
 
 ## Quick start
 
-For a published version, install from npm.
-
 ```sh
 npm install period-kit
-```
-
-To try the latest source, including before the first release, install from GitHub.
-
-```sh
-npm install github:Yaroslav3991/period-kit
 ```
 
 ```js
@@ -109,7 +101,7 @@ Without a bundler, serve `index.js`, `picker.js` and `picker.css` together. Impo
 
 ## Development
 
-Run these scripts from a [repository clone](https://github.com/Yaroslav3991/period-kit) with Node.js 22 or later. No install step is needed.
+To try the latest source, run these scripts from a [repository clone](https://github.com/Yaroslav3991/period-kit) with Node.js 22 or later. No install step is needed.
 
 ```sh
 npm test
