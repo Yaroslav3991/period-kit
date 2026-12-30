@@ -4,6 +4,10 @@
 
 **Month ranges and fiscal quarters for JavaScript and TypeScript.**
 
+[![npm version](https://img.shields.io/npm/v/period-kit?color=234be3)](https://www.npmjs.com/package/period-kit)
+[![CI](https://github.com/Yaroslav3991/period-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yaroslav3991/period-kit/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-35405c)](https://github.com/Yaroslav3991/period-kit/blob/main/LICENSE)
+
 [Open the playground](https://yaroslav3991.github.io/period-kit/) · [npm](https://www.npmjs.com/package/period-kit) · [Try an April fiscal year](https://yaroslav3991.github.io/period-kit/#from=2027-01&to=2027-03&fiscal=4&compare=lastYear) · [Download the offline demo](https://raw.githubusercontent.com/Yaroslav3991/period-kit/main/playground/index.html)
 
 </div>
